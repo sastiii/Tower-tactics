@@ -100,6 +100,7 @@ function resetGame() {
     gameOver: false,
     victory: false,
     waveActive: false,
+    nextWaveTimer: 0,
     spawnQueue: [],
     spawnTimer: 0,
     enemies: [],
@@ -389,9 +390,19 @@ function update(dt) {
     addFloatingText(canvas.width / 2, 50, `Wave ${state.wave} Cleared! +$${bonus}`, "#facc15");
     if (state.wave >= MAX_WAVES) {
       endGame(true);
+    } else {
+      state.nextWaveTimer = 2.5;
     }
     updateUI();
     updateInspector();
+  }
+
+  // Auto-start next wave after countdown
+  if (!state.waveActive && state.nextWaveTimer > 0 && state.wave < MAX_WAVES) {
+    state.nextWaveTimer -= dt;
+    if (state.nextWaveTimer <= 0) {
+      startWave();
+    }
   }
 }
 
@@ -767,6 +778,7 @@ document.querySelectorAll(".tower-btn").forEach((btn) => {
 
 document.getElementById("startGameBtn").addEventListener("click", () => {
   document.getElementById("startScreen").classList.add("hidden");
+  if (state.wave === 0) startWave();
 });
 
 document.getElementById("startWaveBtn").addEventListener("click", startWave);
