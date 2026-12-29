@@ -5,6 +5,7 @@ const TILE = 60;
 const COLS = 14;
 const ROWS = 9;
 const MAX_WAVES = 10;
+const MAX_GOLD = 500;
 
 // Grid coordinates for each level's enemy path
 const LEVEL_PATHS = {
@@ -137,8 +138,12 @@ function resetGame(level = 1, keepScore = false) {
   updateInspector();
 }
 
+function addGold(amount) {
+  state.gold = Math.min(MAX_GOLD, state.gold + amount);
+}
+
 function updateUI() {
-  document.getElementById("gold").textContent = state.gold;
+  document.getElementById("gold").textContent = `${state.gold} / ${MAX_GOLD}`;
   document.getElementById("lives").textContent = state.lives;
   document.getElementById("wave").textContent = `${state.wave} / ${MAX_WAVES}`;
   document.getElementById("score").textContent = state.score;
@@ -425,7 +430,7 @@ function update(dt) {
   if (state.waveActive && state.spawnQueue.length === 0 && state.enemies.length === 0) {
     state.waveActive = false;
     const bonus = 25 + state.wave * 10;
-    state.gold += bonus;
+    addGold(bonus);
     state.score += bonus * 2;
     addFloatingText(canvas.width / 2, 50, `Wave ${state.wave} Cleared! +$${bonus}`, "#facc15");
     if (state.wave >= MAX_WAVES) {
@@ -471,7 +476,7 @@ function damageEnemy(e, damage, slow) {
     const idx = state.enemies.indexOf(e);
     if (idx !== -1) {
       state.enemies.splice(idx, 1);
-      state.gold += e.reward;
+      addGold(e.reward);
       state.score += e.boss ? 250 : 25;
       addFloatingText(e.x, e.y - 10, `+$${e.reward}`, "#facc15");
       spawnParticles(e.x, e.y, e.color, e.boss ? 22 : 9);
@@ -925,7 +930,7 @@ document.getElementById("upgradeBtn").addEventListener("click", () => {
 document.getElementById("sellBtn").addEventListener("click", () => {
   if (!selectedTower) return;
   const refund = Math.round(selectedTower.totalSpent * 0.7);
-  state.gold += refund;
+  addGold(refund);
   addFloatingText(selectedTower.x, selectedTower.y, `+$${refund}`, "#facc15");
   state.towers = state.towers.filter((t) => t !== selectedTower);
   selectedTower = null;
