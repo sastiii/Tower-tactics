@@ -450,8 +450,8 @@ function draw() {
       ctx.fillStyle = isPath
         ? "#a1887f"
         : (c + r) % 2 === 0
-        ? "#2e7d32"
-        : "#388e3c";
+          ? "#2e7d32"
+          : "#388e3c";
       ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
       ctx.strokeStyle = "rgba(0, 0, 0, 0.12)";
       ctx.strokeRect(c * TILE, r * TILE, TILE, TILE);
