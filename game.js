@@ -145,6 +145,7 @@ function resetGame(level = 1, keepScore = false) {
     lives: 20,
     wave: 0,
     score: prevScore,
+    elapsedTime: 0,
     speed: 1,
     paused: false,
     gameOver: false,
@@ -172,10 +173,18 @@ function addGold(amount) {
   state.gold = Math.min(MAX_GOLD, state.gold + amount);
 }
 
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+}
+
 function updateUI() {
   document.getElementById("gold").textContent = `${state.gold} / ${MAX_GOLD}`;
   document.getElementById("lives").textContent = state.lives;
   document.getElementById("wave").textContent = `${state.wave} / ${MAX_WAVES}`;
+  document.getElementById("timer").textContent = formatTime(state.elapsedTime);
   document.getElementById("score").textContent = state.score;
   const startBtn = document.getElementById("startWaveBtn");
   startBtn.disabled = state.waveActive || state.gameOver || state.victory || state.wave >= MAX_WAVES;
@@ -341,6 +350,12 @@ function addFloatingText(x, y, text, color) {
 function update(dt) {
   if (state.paused || state.gameOver || state.victory) return;
   dt *= state.speed;
+
+  // Update level timer
+  if (state.wave > 0) {
+    state.elapsedTime += dt;
+    document.getElementById("timer").textContent = formatTime(state.elapsedTime);
+  }
 
   // Spawning
   if (state.waveActive && state.spawnQueue.length > 0) {
