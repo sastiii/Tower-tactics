@@ -89,12 +89,14 @@ let selectedBuildType = "arrow";
 let selectedTower = null;
 let lastTime = 0;
 
-function resetGame() {
+function resetGame(level = 1, keepScore = false) {
+  const prevScore = keepScore && state ? state.score : 0;
   state = {
-    gold: 200,
+    level,
+    gold: 200 + (level - 1) * 50,
     lives: 20,
     wave: 0,
-    score: 0,
+    score: prevScore,
     speed: 1,
     paused: false,
     gameOver: false,
@@ -446,8 +448,11 @@ function endGame(victory) {
   state.gameOver = !victory;
   const overlay = document.getElementById("overlay");
   overlay.classList.remove("hidden");
-  document.getElementById("overlayTitle").textContent = victory ? "Victory!" : "Game Over";
-  document.getElementById("overlayText").textContent = `Final Score: ${state.score} • Wave ${state.wave}/${MAX_WAVES}`;
+  document.getElementById("overlayTitle").textContent = victory
+    ? `Level ${state.level} Complete!`
+    : "Game Over";
+  document.getElementById("overlayText").textContent = `Score: ${state.score} • Wave ${state.wave}/${MAX_WAVES}`;
+  document.getElementById("nextLevelBtn").classList.toggle("hidden", !victory);
   updateUI();
 }
 
@@ -790,8 +795,13 @@ document.getElementById("pauseBtn").addEventListener("click", () => {
   state.paused = !state.paused;
   document.getElementById("pauseBtn").textContent = state.paused ? "Resume" : "Pause";
 });
-document.getElementById("restartBtn").addEventListener("click", resetGame);
-document.getElementById("overlayRestartBtn").addEventListener("click", resetGame);
+document.getElementById("nextLevelBtn").addEventListener("click", () => {
+  const nextLvl = (state.level || 1) + 1;
+  resetGame(nextLvl, true);
+  startWave();
+});
+document.getElementById("restartBtn").addEventListener("click", () => resetGame(1, false));
+document.getElementById("overlayRestartBtn").addEventListener("click", () => resetGame(1, false));
 
 document.getElementById("upgradeBtn").addEventListener("click", () => {
   if (!selectedTower || selectedTower.level >= 3) return;
