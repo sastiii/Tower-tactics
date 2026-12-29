@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tower Tactics</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">TT</span>
+        <h1>Tower Tactics</h1>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="label">Gold</span><span id="gold" class="value gold">200</span></div>
+        <div class="stat"><span class="label">Lives</span><span id="lives" class="value lives">20</span></div>
+        <div class="stat"><span class="label">Wave</span><span id="wave" class="value wave">0 / 10</span></div>
+        <div class="stat"><span class="label">Score</span><span id="score" class="value">0</span></div>
+      </div>
+      <div class="controls">
+        <button id="startWaveBtn" class="btn primary">Start Wave</button>
+        <button id="speedBtn" class="btn">1x</button>
+        <button id="pauseBtn" class="btn">Pause</button>
+        <button id="restartBtn" class="btn danger">Restart</button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="840" height="540"></canvas>
+        <div id="overlay" class="overlay hidden">
+          <div class="overlay-card">
+            <h2 id="overlayTitle">Game Over</h2>
+            <p id="overlayText">Final Score: 0</p>
+            <button id="overlayRestartBtn" class="btn primary">Play Again</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>Build Towers</h2>
+          <div class="tower-list">
+            <button class="tower-btn active" data-type="arrow">
+              <div class="tower-icon arrow-icon"></div>
+              <div class="tower-info">
+                <div class="tower-name">Arrow Tower</div>
+                <div class="tower-meta">Fast • Single Target</div>
+              </div>
+              <div class="tower-cost">$50</div>
+            </button>
+            <button class="tower-btn" data-type="cannon">
+              <div class="tower-icon cannon-icon"></div>
+              <div class="tower-info">
+                <div class="tower-name">Cannon Tower</div>
+                <div class="tower-meta">Splash • Heavy Damage</div>
+              </div>
+              <div class="tower-cost">$100</div>
+            </button>
+            <button class="tower-btn" data-type="frost">
+              <div class="tower-icon frost-icon"></div>
+              <div class="tower-info">
+                <div class="tower-name">Frost Tower</div>
+                <div class="tower-meta">Slows Enemies</div>
+              </div>
+              <div class="tower-cost">$75</div>
+            </button>
+          </div>
+        </section>
+
+        <section id="inspector" class="panel">
+          <h2>Tower Inspector</h2>
+          <p id="inspectorEmpty" class="muted">Click a placed tower to upgrade or sell it. Right-click or press Esc to cancel placement.</p>
+          <div id="inspectorDetails" class="hidden">
+            <div class="inspector-title" id="insName">Arrow Tower</div>
+            <div class="inspector-grid">
+              <div><span class="label">Level</span><span id="insLevel">1</span></div>
+              <div><span class="label">Damage</span><span id="insDamage">18</span></div>
+              <div><span class="label">Range</span><span id="insRange">135</span></div>
+              <div><span class="label">Rate</span><span id="insRate">2.0/s</span></div>
+            </div>
+            <div class="inspector-actions">
+              <button id="upgradeBtn" class="btn primary">Upgrade ($40)</button>
+              <button id="sellBtn" class="btn danger">Sell ($35)</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel tips">
+          <h2>Quick Guide</h2>
+          <ul>
+            <li>Select a tower and click a dark tile to build.</li>
+            <li>Defend the base across 10 waves.</li>
+            <li>Click <strong>Start Wave</strong> when ready.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
