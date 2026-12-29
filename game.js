@@ -458,34 +458,59 @@ function draw() {
     }
   }
 
-  // Path line guide
+  // Clear road path across the canvas
   ctx.save();
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Outer road border
+  ctx.strokeStyle = "#5d4037";
+  ctx.lineWidth = TILE * 0.86;
+  ctx.beginPath();
+  waypoints.forEach((wp, i) => (i === 0 ? ctx.moveTo(wp.x, wp.y) : ctx.lineTo(wp.x, wp.y)));
+  ctx.stroke();
+
+  // Inner sandy road fill
+  ctx.strokeStyle = "#d7b899";
+  ctx.lineWidth = TILE * 0.7;
+  ctx.beginPath();
+  waypoints.forEach((wp, i) => (i === 0 ? ctx.moveTo(wp.x, wp.y) : ctx.lineTo(wp.x, wp.y)));
+  ctx.stroke();
+
+  // Dashed center line guide
+  ctx.strokeStyle = "rgba(93, 64, 55, 0.55)";
   ctx.lineWidth = 4;
-  ctx.setLineDash([10, 10]);
+  ctx.setLineDash([12, 12]);
   ctx.beginPath();
   waypoints.forEach((wp, i) => (i === 0 ? ctx.moveTo(wp.x, wp.y) : ctx.lineTo(wp.x, wp.y)));
   ctx.stroke();
   ctx.restore();
 
-  // Spawn & Base markers
-  ctx.fillStyle = "#22c55e";
+  // Starting point marker
+  ctx.fillStyle = "#16a34a";
+  ctx.strokeStyle = "#dcfce7";
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(waypoints[0].x, waypoints[0].y, 16, 0, Math.PI * 2);
+  ctx.arc(waypoints[0].x, waypoints[0].y, 22, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "#052e16";
-  ctx.font = "bold 11px Segoe UI";
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 10px Segoe UI";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("IN", waypoints[0].x, waypoints[0].y);
+  ctx.fillText("START", waypoints[0].x, waypoints[0].y);
 
+  // Ending point marker
   const last = waypoints[waypoints.length - 1];
-  ctx.fillStyle = "#ef4444";
+  ctx.fillStyle = "#dc2626";
+  ctx.strokeStyle = "#fee2e2";
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(last.x, last.y, 18, 0, Math.PI * 2);
+  ctx.arc(last.x, last.y, 22, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "#fff";
-  ctx.fillText("BASE", last.x, last.y);
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("END", last.x, last.y);
 
   // Hover preview
   if (hoverTile && !state.gameOver && !state.victory) {
