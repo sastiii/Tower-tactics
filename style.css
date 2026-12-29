@@ -340,8 +340,49 @@ canvas {
 }
 
 @media (max-width: 960px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+    align-items: flex-start;
+    padding: 10px;
+  }
+
   .game-layout {
     grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    padding: 10px 12px;
+    justify-content: center;
+  }
+
+  .stats {
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .controls {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .brand h1 {
+    font-size: 1.05rem;
+  }
+
+  .btn {
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+
+  .start-card {
+    padding: 28px 22px;
+  }
+
+  .start-title {
+    font-size: 1.75rem;
   }
 }
 
