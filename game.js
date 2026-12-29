@@ -443,17 +443,17 @@ function endGame(victory) {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Background grid
+  // Background grid (simple green field)
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       const isPath = pathTiles.has(`${c},${r}`);
       ctx.fillStyle = isPath
-        ? "#293548"
+        ? "#a1887f"
         : (c + r) % 2 === 0
-        ? "#111b2e"
-        : "#0f1829";
+        ? "#2e7d32"
+        : "#388e3c";
       ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.12)";
       ctx.strokeRect(c * TILE, r * TILE, TILE, TILE);
     }
   }
