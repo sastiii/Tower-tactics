@@ -228,7 +228,11 @@ function canBuildAt(col, row) {
 
 function placeTower(col, row, typeKey) {
   const def = TOWER_TYPES[typeKey];
-  if (!def || state.gold < def.cost || !canBuildAt(col, row)) return false;
+  if (!def || !canBuildAt(col, row)) return false;
+  if (state.gold < def.cost) {
+    addFloatingText(col * TILE + TILE / 2, row * TILE + TILE / 2, `Insufficient Gold! ($${def.cost})`, "#f87171");
+    return false;
+  }
   state.gold -= def.cost;
   const tower = {
     col,
