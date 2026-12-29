@@ -882,6 +882,41 @@ function draw() {
     ctx.fillText(ft.text, ft.x, ft.y);
   }
   ctx.globalAlpha = 1;
+
+  // Special boss health bar across the top of the canvas
+  const boss = state.enemies.find((e) => e.boss);
+  if (boss) {
+    const bw = 320;
+    const bh = 16;
+    const bx = (canvas.width - bw) / 2;
+    const by = 14;
+    const ratio = Math.max(0, boss.hp / boss.maxHp);
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(bx - 6, by - 4, bw + 12, bh + 22, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#fef08a";
+    ctx.font = "bold 10px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      `BOSS  ${Math.ceil(boss.hp)} / ${boss.maxHp}`,
+      canvas.width / 2,
+      by + 4
+    );
+
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(bx, by + 12, bw, 8);
+    ctx.fillStyle = ratio > 0.5 ? "#e879f9" : ratio > 0.25 ? "#f97316" : "#ef4444";
+    ctx.fillRect(bx, by + 12, bw * ratio, 8);
+    ctx.restore();
+  }
 }
 
 function loop(ts) {
