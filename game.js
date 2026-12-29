@@ -120,7 +120,7 @@ function resetGame(level = 1, keepScore = false) {
     victory: false,
     waveActive: false,
     nextWaveTimer: 0,
-    slowSwitch: { c: 1, r: 4, activeTimer: 0, duration: 5, cooldown: 0 },
+    slowSwitch: { c: 1, r: 4, activeTimer: 0, duration: 5, cooldown: 0, cooldownDuration: 8 },
     spawnQueue: [],
     spawnTimer: 0,
     enemies: [],
@@ -300,9 +300,14 @@ function update(dt) {
     }
   }
 
-  // Update slow switch timer
+  // Update slow switch timer & cooldown
   if (state.slowSwitch.activeTimer > 0) {
     state.slowSwitch.activeTimer = Math.max(0, state.slowSwitch.activeTimer - dt);
+    if (state.slowSwitch.activeTimer === 0) {
+      state.slowSwitch.cooldown = state.slowSwitch.cooldownDuration;
+    }
+  } else if (state.slowSwitch.cooldown > 0) {
+    state.slowSwitch.cooldown = Math.max(0, state.slowSwitch.cooldown - dt);
   }
 
   // Update enemies
@@ -599,11 +604,12 @@ function draw() {
     const sx = sw.c * TILE + TILE / 2;
     const sy = sw.r * TILE + TILE / 2;
     const isActive = sw.activeTimer > 0;
+    const onCooldown = !isActive && sw.cooldown > 0;
 
     ctx.save();
     ctx.translate(sx, sy);
-    ctx.fillStyle = isActive ? "#0ea5e9" : "#334155";
-    ctx.strokeStyle = isActive ? "#e0f2fe" : "#0f172a";
+    ctx.fillStyle = isActive ? "#0ea5e9" : onCooldown ? "#1e293b" : "#334155";
+    ctx.strokeStyle = isActive ? "#e0f2fe" : onCooldown ? "#475569" : "#0f172a";
     ctx.lineWidth = isActive ? 3 : 2;
     ctx.beginPath();
     ctx.roundRect(-22, -22, 44, 44, 10);
@@ -615,17 +621,22 @@ function draw() {
     ctx.beginPath();
     ctx.roundRect(-14, -8, 28, 12, 6);
     ctx.fill();
-    ctx.fillStyle = isActive ? "#facc15" : "#94a3b8";
+    ctx.fillStyle = isActive ? "#facc15" : onCooldown ? "#64748b" : "#94a3b8";
     ctx.beginPath();
     ctx.arc(isActive ? 7 : -7, -2, 6, 0, Math.PI * 2);
     ctx.fill();
 
     // Status label
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = onCooldown ? "#cbd5e1" : "#ffffff";
     ctx.font = "bold 9px Segoe UI";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(isActive ? `ON ${sw.activeTimer.toFixed(1)}s` : "SLOW", 0, 14);
+    const label = isActive
+      ? `ON ${sw.activeTimer.toFixed(1)}s`
+      : onCooldown
+      ? `CD ${sw.cooldown.toFixed(1)}s`
+      : "SLOW";
+    ctx.fillText(label, 0, 14);
     ctx.restore();
   }
 
@@ -821,7 +832,21 @@ canvas.addEventListener("mouseleave", () => {
 canvas.addEventListener("click", (e) => {
   const { c, r } = getCanvasTile(e);
   if (state.slowSwitch && c === state.slowSwitch.c && r === state.slowSwitch.r) {
-    state.slowSwitch.activeTimer = state.slowSwitch.duration;
+    const sw = state.slowSwitch;
+    if (sw.activeTimer > 0) {
+      addFloatingText(c * TILE + TILE / 2, r * TILE + 8, "Already Active!", "#38bdf8");
+      return;
+    }
+    if (sw.cooldown > 0) {
+      addFloatingText(
+        c * TILE + TILE / 2,
+        r * TILE + 8,
+        `Cooldown: ${sw.cooldown.toFixed(1)}s`,
+        "#cbd5e1"
+      );
+      return;
+    }
+    sw.activeTimer = sw.duration;
     addFloatingText(
       c * TILE + TILE / 2,
       r * TILE + 8,
