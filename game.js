@@ -31,6 +31,16 @@ const LEVEL_PATHS = {
     { c: 12, r: 7 },
     { c: 13, r: 7 },
   ],
+  3: [
+    { c: 0, r: 4 },
+    { c: 2, r: 4 },
+    { c: 2, r: 1 },
+    { c: 6, r: 1 },
+    { c: 6, r: 7 },
+    { c: 10, r: 7 },
+    { c: 10, r: 2 },
+    { c: 13, r: 2 },
+  ],
 };
 
 const TOWER_TYPES = {
@@ -508,8 +518,12 @@ function endGame(victory) {
   document.getElementById("overlayTitle").textContent = victory
     ? `Level ${state.level} Complete!`
     : "Game Over";
-  document.getElementById("overlayText").textContent = `Score: ${state.score} • Wave ${state.wave}/${MAX_WAVES}`;
-  document.getElementById("nextLevelBtn").classList.toggle("hidden", !victory);
+  document.getElementById("overlayText").textContent = `Score: ${state.score} • Gold: ${state.gold} / ${MAX_GOLD} • Wave ${state.wave}/${MAX_WAVES}`;
+  const nextBtn = document.getElementById("nextLevelBtn");
+  nextBtn.classList.toggle("hidden", !victory);
+  if (victory) {
+    nextBtn.textContent = `Continue to Level ${state.level + 1}`;
+  }
   updateUI();
 }
 
