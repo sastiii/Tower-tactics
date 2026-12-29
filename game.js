@@ -658,6 +658,10 @@ document.querySelectorAll(".tower-btn").forEach((btn) => {
   });
 });
 
+document.getElementById("startGameBtn").addEventListener("click", () => {
+  document.getElementById("startScreen").classList.add("hidden");
+});
+
 document.getElementById("startWaveBtn").addEventListener("click", startWave);
 document.getElementById("speedBtn").addEventListener("click", () => {
   state.speed = state.speed === 1 ? 2 : 1;

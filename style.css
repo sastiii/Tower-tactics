@@ -341,3 +341,58 @@ canvas {
     grid-template-columns: 1fr;
   }
 }
+
+.start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: radial-gradient(circle at top, #172554 0%, #0f172a 65%);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.start-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  padding: 44px 48px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+}
+
+.start-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: #fff;
+}
+
+.start-title {
+  font-size: 2.3rem;
+  letter-spacing: 0.6px;
+  color: #fff;
+}
+
+.start-subtitle {
+  font-size: 0.96rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.start-btn {
+  margin-top: 8px;
+  padding: 12px 32px;
+  font-size: 1.05rem;
+}
