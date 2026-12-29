@@ -120,6 +120,7 @@ function resetGame(level = 1, keepScore = false) {
     victory: false,
     waveActive: false,
     nextWaveTimer: 0,
+    slowSwitch: { c: 1, r: 4, activeTimer: 0, duration: 5, cooldown: 0 },
     spawnQueue: [],
     spawnTimer: 0,
     enemies: [],
@@ -224,6 +225,7 @@ function spawnEnemy(def) {
 
 function canBuildAt(col, row) {
   if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
+  if (state.slowSwitch && col === state.slowSwitch.c && row === state.slowSwitch.r) return false;
   if (pathTiles.has(`${col},${row}`)) return false;
   return !state.towers.some((t) => t.col === col && t.row === row);
 }
@@ -298,6 +300,11 @@ function update(dt) {
     }
   }
 
+  // Update slow switch timer
+  if (state.slowSwitch.activeTimer > 0) {
+    state.slowSwitch.activeTimer = Math.max(0, state.slowSwitch.activeTimer - dt);
+  }
+
   // Update enemies
   for (let i = state.enemies.length - 1; i >= 0; i--) {
     const e = state.enemies[i];
@@ -309,7 +316,8 @@ function update(dt) {
     const dx = target.x - e.x;
     const dy = target.y - e.y;
     const dist = Math.hypot(dx, dy);
-    const step = e.speed * e.slowFactor * dt;
+    const switchSlow = state.slowSwitch.activeTimer > 0 ? 0.45 : 1;
+    const step = e.speed * e.slowFactor * switchSlow * dt;
 
     if (dist <= step) {
       e.x = target.x;
@@ -585,6 +593,42 @@ function draw() {
     ctx.stroke();
   }
 
+  // Clickable Slow Switch beside the path
+  if (state.slowSwitch) {
+    const sw = state.slowSwitch;
+    const sx = sw.c * TILE + TILE / 2;
+    const sy = sw.r * TILE + TILE / 2;
+    const isActive = sw.activeTimer > 0;
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.fillStyle = isActive ? "#0ea5e9" : "#334155";
+    ctx.strokeStyle = isActive ? "#e0f2fe" : "#0f172a";
+    ctx.lineWidth = isActive ? 3 : 2;
+    ctx.beginPath();
+    ctx.roundRect(-22, -22, 44, 44, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Toggle lever visual
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.roundRect(-14, -8, 28, 12, 6);
+    ctx.fill();
+    ctx.fillStyle = isActive ? "#facc15" : "#94a3b8";
+    ctx.beginPath();
+    ctx.arc(isActive ? 7 : -7, -2, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Status label
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 9px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(isActive ? `ON ${sw.activeTimer.toFixed(1)}s` : "SLOW", 0, 14);
+    ctx.restore();
+  }
+
   // Defensive tower sprites
   for (const t of state.towers) {
     ctx.save();
@@ -776,6 +820,16 @@ canvas.addEventListener("mouseleave", () => {
 
 canvas.addEventListener("click", (e) => {
   const { c, r } = getCanvasTile(e);
+  if (state.slowSwitch && c === state.slowSwitch.c && r === state.slowSwitch.r) {
+    state.slowSwitch.activeTimer = state.slowSwitch.duration;
+    addFloatingText(
+      c * TILE + TILE / 2,
+      r * TILE + 8,
+      "Slow Switch ON (5s)!",
+      "#38bdf8"
+    );
+    return;
+  }
   const existing = state.towers.find((t) => t.col === c && t.row === r);
   if (existing) {
     selectedTower = existing;
