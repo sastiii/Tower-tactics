@@ -6,17 +6,31 @@ const COLS = 14;
 const ROWS = 9;
 const MAX_WAVES = 10;
 
-// Grid coordinates for the winding enemy path
-const PATH_POINTS = [
-  { c: 0, r: 2 },
-  { c: 3, r: 2 },
-  { c: 3, r: 6 },
-  { c: 7, r: 6 },
-  { c: 7, r: 1 },
-  { c: 11, r: 1 },
-  { c: 11, r: 7 },
-  { c: 13, r: 7 },
-];
+// Grid coordinates for each level's enemy path
+const LEVEL_PATHS = {
+  1: [
+    { c: 0, r: 2 },
+    { c: 3, r: 2 },
+    { c: 3, r: 6 },
+    { c: 7, r: 6 },
+    { c: 7, r: 1 },
+    { c: 11, r: 1 },
+    { c: 11, r: 7 },
+    { c: 13, r: 7 },
+  ],
+  2: [
+    { c: 0, r: 7 },
+    { c: 2, r: 7 },
+    { c: 2, r: 1 },
+    { c: 5, r: 1 },
+    { c: 5, r: 5 },
+    { c: 9, r: 5 },
+    { c: 9, r: 2 },
+    { c: 12, r: 2 },
+    { c: 12, r: 7 },
+    { c: 13, r: 7 },
+  ],
+};
 
 const TOWER_TYPES = {
   arrow: {
@@ -58,16 +72,18 @@ const TOWER_TYPES = {
 };
 
 const pathTiles = new Set();
-const waypoints = PATH_POINTS.map((p) => ({
-  x: p.c * TILE + TILE / 2,
-  y: p.r * TILE + TILE / 2,
-}));
+let waypoints = [];
 
-function buildPathTiles() {
+function loadLevelPath(level) {
+  const pts = LEVEL_PATHS[level] || LEVEL_PATHS[2];
+  waypoints = pts.map((p) => ({
+    x: p.c * TILE + TILE / 2,
+    y: p.r * TILE + TILE / 2,
+  }));
   pathTiles.clear();
-  for (let i = 0; i < PATH_POINTS.length - 1; i++) {
-    const a = PATH_POINTS[i];
-    const b = PATH_POINTS[i + 1];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
     const dc = Math.sign(b.c - a.c);
     const dr = Math.sign(b.r - a.r);
     let c = a.c;
@@ -80,7 +96,7 @@ function buildPathTiles() {
     }
   }
 }
-buildPathTiles();
+loadLevelPath(1);
 
 // Game state
 let state;
@@ -90,6 +106,7 @@ let selectedTower = null;
 let lastTime = 0;
 
 function resetGame(level = 1, keepScore = false) {
+  loadLevelPath(level);
   const prevScore = keepScore && state ? state.score : 0;
   state = {
     level,
@@ -157,13 +174,15 @@ function startWave() {
   state.wave += 1;
   state.waveActive = true;
   state.spawnQueue = [];
-  const count = 6 + state.wave * 2;
+  const extraEnemies = (state.level - 1) * 4;
+  const count = 6 + state.wave * 2 + extraEnemies;
   const isBossWave = state.wave % 5 === 0;
+  const levelScale = 1 + (state.level - 1) * 0.25;
 
   for (let i = 0; i < count; i++) {
     state.spawnQueue.push({
-      hp: 45 + state.wave * 24,
-      speed: 55 + state.wave * 4,
+      hp: Math.round((45 + state.wave * 24) * levelScale),
+      speed: 55 + state.wave * 4 + (state.level - 1) * 8,
       reward: 12 + state.wave * 2,
       radius: 12,
       color: i % 3 === 0 ? "#f43f5e" : "#fb923c",
