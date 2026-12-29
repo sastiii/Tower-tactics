@@ -552,13 +552,16 @@ function endGame(victory) {
   state.gameOver = !victory;
   const overlay = document.getElementById("overlay");
   overlay.classList.remove("hidden");
-  document.getElementById("overlayTitle").textContent = victory
+  const isFinalVictory = victory && state.level >= 3;
+  document.getElementById("overlayTitle").textContent = isFinalVictory
+    ? "Victory!"
+    : victory
     ? `Level ${state.level} Complete!`
     : "Game Over";
-  document.getElementById("overlayText").textContent = `Score: ${state.score} • Gold: ${state.gold} / ${MAX_GOLD} • Wave ${state.wave}/${MAX_WAVES}`;
+  document.getElementById("overlayText").textContent = `Final Score: ${state.score} • Gold: ${state.gold} / ${MAX_GOLD} • Time: ${formatTime(state.elapsedTime)}`;
   const nextBtn = document.getElementById("nextLevelBtn");
-  nextBtn.classList.toggle("hidden", !victory);
-  if (victory) {
+  nextBtn.classList.toggle("hidden", !victory || isFinalVictory);
+  if (victory && !isFinalVictory) {
     nextBtn.textContent = `Continue to Level ${state.level + 1}`;
   }
   updateUI();
