@@ -186,14 +186,28 @@ function startWave() {
   const levelScale = 1 + (state.level - 1) * 0.25;
 
   for (let i = 0; i < count; i++) {
-    const isFast = i % 3 === 0;
+    let type = "normal";
+    if (state.level >= 2) {
+      // Mixed enemy waves in Level 2+: normal, fast, and heavy
+      if (i % 4 === 0) type = "heavy";
+      else if (i % 2 === 0) type = "fast";
+    } else if (i % 3 === 0) {
+      type = "fast";
+    }
+
+    const isFast = type === "fast";
+    const isHeavy = type === "heavy";
     state.spawnQueue.push({
-      type: isFast ? "fast" : "normal",
-      hp: Math.round((isFast ? 30 + state.wave * 15 : 48 + state.wave * 24) * levelScale),
-      speed: (isFast ? 88 : 52) + state.wave * 4 + (state.level - 1) * 8,
-      reward: isFast ? 15 + state.wave * 2 : 12 + state.wave * 2,
-      radius: isFast ? 10 : 12,
-      color: isFast ? "#22d3ee" : "#fb923c",
+      type,
+      hp: Math.round(
+        (isHeavy ? 85 + state.wave * 38 : isFast ? 30 + state.wave * 15 : 48 + state.wave * 24) *
+          levelScale
+      ),
+      speed:
+        (isHeavy ? 38 : isFast ? 88 : 52) + state.wave * 4 + (state.level - 1) * 8,
+      reward: isHeavy ? 20 + state.wave * 3 : isFast ? 15 + state.wave * 2 : 12 + state.wave * 2,
+      radius: isHeavy ? 15 : isFast ? 10 : 12,
+      color: isHeavy ? "#e11d48" : isFast ? "#22d3ee" : "#fb923c",
       boss: false,
     });
   }
