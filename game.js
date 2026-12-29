@@ -544,25 +544,66 @@ function draw() {
     ctx.stroke();
   }
 
-  // Towers
+  // Defensive tower sprites
   for (const t of state.towers) {
     ctx.save();
     ctx.translate(t.x, t.y);
-    // Base
-    ctx.fillStyle = "#1e293b";
-    ctx.strokeStyle = selectedTower === t ? "#fff" : t.color;
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+    ctx.beginPath();
+    ctx.roundRect(-21, -18, 42, 42, 8);
+    ctx.fill();
+
+    // Stone tower base
+    ctx.fillStyle = "#334155";
+    ctx.strokeStyle = selectedTower === t ? "#ffffff" : "#0f172a";
     ctx.lineWidth = selectedTower === t ? 3 : 2;
     ctx.beginPath();
     ctx.roundRect(-20, -20, 40, 40, 8);
     ctx.fill();
     ctx.stroke();
-    // Turret
+
+    // Corner battlements
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(-20, -20, 9, 9);
+    ctx.fillRect(11, -20, 9, 9);
+    ctx.fillRect(-20, 11, 9, 9);
+    ctx.fillRect(11, 11, 9, 9);
+
+    // Inner platform
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating turret
     ctx.rotate(t.angle);
     ctx.fillStyle = t.color;
+    if (t.type === "cannon") {
+      ctx.fillRect(2, -6, 19, 12);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(17, -4, 4, 8);
+    } else if (t.type === "frost") {
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(18, 0);
+      ctx.lineTo(0, 8);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(2, -3, 18, 6);
+    }
+
+    // Turret hub
+    ctx.fillStyle = t.color;
     ctx.beginPath();
-    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillRect(4, -4, 16, 8);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
     ctx.restore();
 
     // Level pips
