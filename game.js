@@ -574,25 +574,66 @@ function draw() {
     }
   }
 
-  // Enemies
+  // Enemies (simple enemy sprite)
   for (const e of state.enemies) {
-    ctx.fillStyle = e.slowTimer > 0 ? "#a78bfa" : e.color;
+    const r = e.radius;
+    const bodyColor = e.slowTimer > 0 ? "#a78bfa" : e.color;
+    ctx.save();
+    ctx.translate(e.x, e.y);
+
+    // Shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
     ctx.beginPath();
-    ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+    ctx.ellipse(0, r * 0.78, r * 0.85, r * 0.32, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Body
+    ctx.fillStyle = bodyColor;
+    ctx.strokeStyle = e.boss ? "#facc15" : "#1f2937";
+    ctx.lineWidth = e.boss ? 2.8 : 2;
+    ctx.beginPath();
+    ctx.roundRect(-r * 0.85, -r * 0.9, r * 1.7, r * 1.65, r * 0.55);
+    ctx.fill();
+    ctx.stroke();
+
+    // Boss crown/horns
     if (e.boss) {
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.55, -r * 0.85);
+      ctx.lineTo(-r * 0.35, -r * 1.35);
+      ctx.lineTo(-r * 0.05, -r * 0.9);
+      ctx.lineTo(r * 0.05, -r * 1.4);
+      ctx.lineTo(r * 0.35, -r * 0.9);
+      ctx.lineTo(r * 0.55, -r * 1.3);
+      ctx.lineTo(r * 0.6, -r * 0.85);
+      ctx.closePath();
+      ctx.fill();
     }
+
+    // Eyes
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(-r * 0.3, -r * 0.15, r * 0.24, 0, Math.PI * 2);
+    ctx.arc(r * 0.3, -r * 0.15, r * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(-r * 0.26, -r * 0.15, r * 0.12, 0, Math.PI * 2);
+    ctx.arc(r * 0.34, -r * 0.15, r * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
     // HP bar
-    const w = e.radius * 2.2;
+    const w = r * 2.2;
     const h = 4;
     const ratio = Math.max(0, e.hp / e.maxHp);
     ctx.fillStyle = "#0f172a";
-    ctx.fillRect(e.x - w / 2, e.y - e.radius - 9, w, h);
+    ctx.fillRect(e.x - w / 2, e.y - r - (e.boss ? 16 : 11), w, h);
     ctx.fillStyle = ratio > 0.5 ? "#22c55e" : ratio > 0.25 ? "#facc15" : "#ef4444";
-    ctx.fillRect(e.x - w / 2, e.y - e.radius - 9, w * ratio, h);
+    ctx.fillRect(e.x - w / 2, e.y - r - (e.boss ? 16 : 11), w * ratio, h);
   }
 
   // Projectiles
