@@ -180,12 +180,14 @@ function startWave() {
   const levelScale = 1 + (state.level - 1) * 0.25;
 
   for (let i = 0; i < count; i++) {
+    const isFast = i % 3 === 0;
     state.spawnQueue.push({
-      hp: Math.round((45 + state.wave * 24) * levelScale),
-      speed: 55 + state.wave * 4 + (state.level - 1) * 8,
-      reward: 12 + state.wave * 2,
-      radius: 12,
-      color: i % 3 === 0 ? "#f43f5e" : "#fb923c",
+      type: isFast ? "fast" : "normal",
+      hp: Math.round((isFast ? 30 + state.wave * 15 : 48 + state.wave * 24) * levelScale),
+      speed: (isFast ? 88 : 52) + state.wave * 4 + (state.level - 1) * 8,
+      reward: isFast ? 15 + state.wave * 2 : 12 + state.wave * 2,
+      radius: isFast ? 10 : 12,
+      color: isFast ? "#22d3ee" : "#fb923c",
       boss: false,
     });
   }
