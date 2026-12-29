@@ -32,14 +32,34 @@ const LEVEL_PATHS = {
     { c: 13, r: 7 },
   ],
   3: [
-    { c: 0, r: 4 },
-    { c: 2, r: 4 },
-    { c: 2, r: 1 },
-    { c: 6, r: 1 },
+    { c: 0, r: 1 },
+    { c: 3, r: 1 },
+    { c: 3, r: 7 },
     { c: 6, r: 7 },
-    { c: 10, r: 7 },
+    { c: 6, r: 1 },
+    { c: 9, r: 1 },
+    { c: 9, r: 7 },
+    { c: 12, r: 7 },
+    { c: 12, r: 3 },
+    { c: 13, r: 3 },
+  ],
+};
+
+// Fixed tower placement pads for Level 3
+const LEVEL_BUILD_SPOTS = {
+  3: [
+    { c: 2, r: 2 },
+    { c: 2, r: 5 },
+    { c: 4, r: 3 },
+    { c: 4, r: 6 },
+    { c: 5, r: 2 },
+    { c: 7, r: 2 },
+    { c: 7, r: 5 },
+    { c: 8, r: 3 },
+    { c: 8, r: 6 },
     { c: 10, r: 2 },
-    { c: 13, r: 2 },
+    { c: 10, r: 5 },
+    { c: 11, r: 6 },
   ],
 };
 
@@ -256,6 +276,8 @@ function canBuildAt(col, row) {
   if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
   if (state.slowSwitch && col === state.slowSwitch.c && row === state.slowSwitch.r) return false;
   if (pathTiles.has(`${col},${row}`)) return false;
+  const fixedSpots = LEVEL_BUILD_SPOTS[state.level];
+  if (fixedSpots && !fixedSpots.some((s) => s.c === col && s.r === row)) return false;
   return !state.towers.some((t) => t.col === col && t.row === row);
 }
 
@@ -598,6 +620,33 @@ function draw() {
   ctx.stroke();
   ctx.fillStyle = "#ffffff";
   ctx.fillText("END", last.x, last.y);
+
+  // Fixed tower placement pads (Level 3)
+  const fixedSpots = LEVEL_BUILD_SPOTS[state.level];
+  if (fixedSpots) {
+    for (const s of fixedSpots) {
+      const occupied = state.towers.some((t) => t.col === s.c && t.row === s.r);
+      if (occupied) continue;
+      const px = s.c * TILE + TILE / 2;
+      const py = s.r * TILE + TILE / 2;
+      ctx.save();
+      ctx.fillStyle = "rgba(250, 204, 21, 0.18)";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.roundRect(s.c * TILE + 7, s.r * TILE + 7, TILE - 14, TILE - 14, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "bold 18px Segoe UI";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("+", px, py);
+      ctx.restore();
+    }
+  }
 
   // Hover preview
   if (hoverTile && !state.gameOver && !state.victory) {
